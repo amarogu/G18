@@ -1753,5 +1753,439 @@ def _():
     """)
 
 
+@app.cell
+def _():
+    mo.md(r"""
+    ## Alínea 5 — comparação (R5)
+
+    **`spacer_mc(S)`.** O SFOTS passa diretamente a CHCs sobre um predicado
+    $\mathsf{inv}(\mathsf{X})$, com um argumento booleano por variável de
+    estado, num `z3.Fixedpoint` com `engine="spacer"`. Não são precisos o CFA
+    nem a tradução para inteiros do PDR:
+
+    $$\mathsf{I}(\mathsf{X}) \to \mathsf{inv}(\mathsf{X}) \qquad
+    \mathsf{inv}(\mathsf{X}) \land \mathsf{T}(\mathsf{X},\mathsf{X}') \to \mathsf{inv}(\mathsf{X}') \qquad
+    \text{query: } \mathsf{inv}(\mathsf{X}) \land \mathsf{E}(\mathsf{X})$$
+
+    `sat` (o erro é derivável) dá `unsafe`. `unsat` dá `safe`, e o invariante
+    são os lemas de $\mathsf{inv}$ no nível $\infty$ (`get_cover_delta(-1, inv)`),
+    com cada `Var(i)` trocada pela $i$-ésima variável de `S.X` e, se vierem
+    quantificadores, eliminados com `qe`. Das estatísticas guardam-se
+    `SPACER max depth` (níveis, o análogo dos frames do PDR),
+    `SPACER num queries` (obrigações de prova) e `SPACER num lemmas`. Como no
+    PDR, estes números podem variar entre execuções. O tempo é só o da query.
+
+    **`dimensao_inv(inv)`.** O PDR conta lemas, o `itp_mc` conta cláusulas e o
+    Spacer não dá nenhuma medida. Para aplicar a mesma métrica aos três,
+    `dimensao_inv` passa o invariante por `simplifica`, que o reescreve como
+    uma conjunção irredundante de cláusulas $\neg\mathit{cubo}$ (implicados
+    primos), e conta as cláusulas e os literais. Assim, as contagens referem-se
+    sempre a fórmulas desta forma, e não à maneira como cada algoritmo escreve
+    o invariante.
+    """)
+
+
+@app.function
+def dimensao_inv(inv):
+    """Dimensão de um invariante, com a mesma métrica para os três algoritmos.
+
+    O invariante passa por `simplifica` (conjunção irredundante de cláusulas
+    ¬cubo) e contam-se as cláusulas e os literais. Devolve um dicionário com
+    `invariante` (a fórmula simplificada), `clausulas` e `literais`, ou None
+    se `inv` for None (resultado `unsafe` ou `unknown`).
+    """
+    if inv is None:
+        return None
+    f = simplifica(inv)
+    cl = [] if z3.is_true(f) else f.children() if z3.is_and(f) else [f]
+    return {
+        "invariante": f,
+        "clausulas": len(cl),
+        # cada cubo tem no máximo um literal por variável
+        "literais": sum(len(variaveis(c)) for c in cl),
+    }
+
+
+@app.function
+def spacer_mc(S, timeout=60_000):
+    """Segurança do SFOTS S com o Spacer, por CHCs sobre um predicado inv(X).
+
+    Regras I(X) → inv(X) e inv(X) ∧ T(X, X') → inv(X'), e query inv(X) ∧ E(X),
+    num z3.Fixedpoint com engine="spacer" (timeout em ms). Devolve um
+    dicionário com `resultado` ("safe", "unsafe" ou "unknown"), `invariante`
+    (sobre S.X, sem quantificadores, ou None), `niveis`, `consultas` e `lemas`
+    (das estatísticas do Spacer), `estatisticas` (todas as `SPACER ...`) e
+    `tempo` (s, só a query).
+    """
+    fp = z3.Fixedpoint()
+    fp.set(engine="spacer", timeout=timeout)
+    inv = z3.Function("inv", *[x.sort() for x in S.X], z3.BoolSort())
+    fp.register_relation(inv)
+    fp.declare_var(*S.X, *S.Xp)
+    fp.rule(inv(*S.X), S.I)  # I(X) → inv(X)
+    fp.rule(inv(*S.Xp), [inv(*S.X), S.T])  # inv(X) ∧ T(X, X') → inv(X')
+
+    t0 = time.perf_counter()
+    r = fp.query(z3.And(inv(*S.X), S.E))  # algum estado de erro é derivável?
+    tempo = time.perf_counter() - t0
+    resultado = {"unsat": "safe", "sat": "unsafe"}.get(str(r), "unknown")
+
+    def quantificada(f):
+        vistos, pilha = set(), [f]
+        while pilha:
+            e = pilha.pop()
+            if e.get_id() not in vistos:
+                vistos.add(e.get_id())
+                if z3.is_quantifier(e):
+                    return True
+                pilha.extend(e.children())
+        return False
+
+    invariante = None
+    if resultado == "safe":
+        # lemas de inv no nível ∞, com Var(i) no lugar do i-ésimo argumento
+        f = z3.substitute_vars(fp.get_cover_delta(-1, inv), *S.X)
+        if quantificada(f):
+            g = z3.Goal()
+            g.add(f)
+            f = z3.Tactic("qe")(g).as_expr()
+        invariante = z3.simplify(f)
+
+    st = fp.statistics()
+    est = {k: st.get_key_value(k) for k in st.keys() if k.startswith("SPACER")}
+    return {
+        "resultado": resultado,
+        "invariante": invariante,
+        "niveis": est.get("SPACER max depth"),
+        "consultas": est.get("SPACER num queries"),
+        "lemas": est.get("SPACER num lemmas"),
+        "estatisticas": est,
+        "tempo": tempo,
+    }
+
+
+@app.cell
+def _():
+    _linhas, _textos = [], []
+    for _N in (2, 3):
+        for _reg in (False, True):
+            _S = anel(_N, _reg)
+            _r = spacer_mc(_S)
+            _ac = set(acessiveis(_N, _reg))
+            _erro_acessivel = any(sum(_s[_N : 2 * _N]) >= 2 for _s in _ac)
+            _esperado = "unsafe" if _erro_acessivel else "safe"
+            assert _r["resultado"] == _esperado, (_N, _reg, _r["resultado"])
+            _d = dimensao_inv(_r["invariante"])
+            _cl = _lit = _n_sat = "—"
+            if _esperado == "safe":
+                _inv, _simp = _r["invariante"], _d["invariante"]
+                assert all(e_invariante(_S, _inv).values()), (_N, _inv)
+                # simplifica devolve uma fórmula equivalente
+                _eq = z3.Solver()
+                _eq.add(_inv != _simp)
+                assert _eq.check() == z3.unsat, (_N, _inv, _simp)
+                _sat = modelos(_inv, _S.X)
+                assert _ac <= _sat
+                _cl, _lit, _n_sat = _d["clausulas"], _d["literais"], len(_sat)
+                _cls = _simp.children() if z3.is_and(_simp) else [_simp]
+                _textos.append(
+                    f"N = {_N} ({_cl} cláusulas):\n"
+                    + "\n".join(f"  {_c}" for _c in _cls)
+                )
+            _linhas.append(
+                f"| {_N} | {'sim' if _reg else 'não'} | {_r['resultado']} | "
+                f"{_esperado} ✓ | {_r['niveis']} | {_r['consultas']} | "
+                f"{_r['lemas']} | {_cl} | {_lit} | {len(_ac)} | {_n_sat} | "
+                f"{_r['tempo']:.3f} s |"
+            )
+    mo.vstack(
+        [
+            mo.md(
+                "#### Validação de `spacer_mc` para $N = 2, 3$\n\n"
+                "| $N$ | regenera | resultado | BFS | níveis | queries | lemas | "
+                "cláusulas | literais | acessíveis | estados ⊨ inv | tempo |\n"
+                "|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+                + "\n".join(_linhas)
+            ),
+            mo.md(
+                "Invariantes do Spacer (versão segura), simplificados com "
+                "`dimensao_inv`:\n\n"
+                "```text\n" + "\n\n".join(_textos) + "\n```"
+            ),
+        ]
+    )
+
+
+@app.cell
+def _():
+    mo.md(r"""
+    ### Comparação dos três algoritmos
+
+    `benchmark(N, regenera)` corre `pdr_mc`, `itp_mc` e `spacer_mc` sobre o
+    mesmo `anel(N, regenera)` e mede cada chamada com `time.perf_counter()`.
+    O tempo é o da função inteira, medido da mesma forma para os três: inclui
+    construir o problema (o CFA, no PDR) e extrair o invariante. Fica de fora
+    o `dimensao_inv`, que é chamado depois. As iterações são as de cada
+    algoritmo:
+
+    | algoritmo | iterações |
+    |---|---|
+    | PDR | frames ($N$ do PDR) |
+    | interpolantes | par $(n,m)$ final e número de pares testados |
+    | Spacer | níveis (`SPACER max depth`) e obrigações de prova (`SPACER num queries`) |
+
+    A dimensão do invariante é a de `dimensao_inv`, igual para os três.
+    `tabela_benchmark` junta os resultados numa tabela com uma linha por
+    algoritmo e num resumo dos tempos.
+
+    A célula seguinte corre o benchmark para $N = 2, 3, 4$, nas duas
+    variantes, e confirma com `assert` que:
+
+    - os três algoritmos dão o mesmo resultado, e nenhum dá `unknown`;
+    - para $N \le 3$, esse resultado coincide com a pesquisa em largura
+      `acessiveis(N, regenera)` (coluna BFS);
+    - no caso seguro, todos os invariantes devolvidos, e as suas versões
+      simplificadas, passam em `e_invariante`.
+
+    Demora cerca de um minuto, quase todo no PDR com $N = 4$.
+    """)
+
+
+@app.function
+def benchmark(N, regenera=False):
+    """Corre pdr_mc, itp_mc e spacer_mc sobre anel(N, regenera) (R5).
+
+    Cada chamada é medida com time.perf_counter(). Devolve uma lista com um
+    dicionário por algoritmo: `N`, `regenera`, `algoritmo`, `resultado`,
+    `tempo` (s), `iteracoes` (texto), `invariante` (o devolvido pelo
+    algoritmo, ou None), `dimensao` (o de dimensao_inv, ou None) e
+    `detalhes` (o dicionário devolvido pelo algoritmo).
+    """
+    S = anel(N, regenera)
+    algoritmos = [
+        ("PDR", pdr_mc, lambda r: f"{r['frames']} frames"),
+        ("interpolantes", itp_mc, lambda r: f"(n, m) = {r['par']}, {r['pares']} pares"),
+        ("Spacer", spacer_mc, lambda r: f"{r['niveis']} níveis, {r['consultas']} queries"),
+    ]
+    linhas = []
+    for nome, alg, iteracoes in algoritmos:
+        t0 = time.perf_counter()
+        r = alg(S)
+        tempo = time.perf_counter() - t0
+        linhas.append(
+            {
+                "N": N,
+                "regenera": regenera,
+                "algoritmo": nome,
+                "resultado": r["resultado"],
+                "tempo": tempo,
+                "iteracoes": iteracoes(r),
+                "invariante": r["invariante"],
+                "dimensao": dimensao_inv(r["invariante"]),
+                "detalhes": r,
+            }
+        )
+    return linhas
+
+
+@app.function
+def tabela_benchmark(linhas):
+    """Tabela markdown dos resultados de `benchmark` (uma linha por algoritmo,
+    com a coluna BFS dada pela chave `bfs`, se existir) e resumo dos tempos."""
+
+    def seg(t):
+        return f"{t:.3f} s" if t < 1 else f"{t:.1f} s"
+
+    def sim(reg):
+        return "sim" if reg else "não"
+
+    completa = [
+        "| $N$ | regenera | algoritmo | resultado | BFS | tempo | iterações | "
+        "cláusulas | literais |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for l in linhas:
+        d = l["dimensao"]
+        completa.append(
+            f"| {l['N']} | {sim(l['regenera'])} | {l['algoritmo']} | "
+            f"{l['resultado']} | {l.get('bfs', '—')} | {seg(l['tempo'])} | "
+            f"{l['iteracoes']} | {d['clausulas'] if d else '—'} | "
+            f"{d['literais'] if d else '—'} |"
+        )
+
+    algs = list(dict.fromkeys(l["algoritmo"] for l in linhas))
+    tempos = {}
+    for l in linhas:
+        tempos.setdefault((l["N"], l["regenera"]), {})[l["algoritmo"]] = l["tempo"]
+    resumo = [
+        "| $N$ | regenera | " + " | ".join(algs) + " |",
+        "|---|---|" + "---|" * len(algs),
+    ] + [
+        f"| {N} | {sim(reg)} | " + " | ".join(seg(ts[a]) for a in algs) + " |"
+        for (N, reg), ts in sorted(tempos.items())
+    ]
+    return mo.vstack(
+        [
+            mo.md("\n".join(completa)),
+            mo.md("Resumo dos tempos:\n\n" + "\n".join(resumo)),
+        ]
+    )
+
+
+@app.cell
+def _():
+    res_bench = []
+    with mo.status.spinner(title="Benchmark para N = 2, 3, 4") as _sp:
+        for _N in (2, 3, 4):
+            for _reg in (False, True):
+                _sp.update(subtitle=f"N = {_N}, regenera = {_reg}")
+                _S = anel(_N, _reg)
+                _ls = benchmark(_N, _reg)
+                _res = {_l["resultado"] for _l in _ls}
+                # os três concordam entre si e nenhum fica sem resposta
+                assert len(_res) == 1 and "unknown" not in _res, (_N, _reg, _ls)
+                if _N <= 3:
+                    # e coincidem com a pesquisa em largura
+                    _ac = acessiveis(_N, _reg)
+                    _erro = any(sum(_s[_N : 2 * _N]) >= 2 for _s in _ac)
+                    assert _res == {"unsafe" if _erro else "safe"}, (_N, _reg, _res)
+                for _l in _ls:
+                    _l["bfs"] = "✓" if _N <= 3 else "—"
+                    if _l["resultado"] == "safe":
+                        for _inv in (_l["invariante"], _l["dimensao"]["invariante"]):
+                            assert all(e_invariante(_S, _inv).values()), (
+                                _N,
+                                _l["algoritmo"],
+                                _inv,
+                            )
+                res_bench.extend(_ls)
+    tabela_benchmark(res_bench)
+    return (res_bench,)
+
+
+@app.cell
+def _():
+    botao_n5 = mo.ui.run_button(
+        label="Acrescentar N = 5 à comparação",
+        tooltip="O PDR demora vários minutos",
+    )
+    botao_n5
+    return (botao_n5,)
+
+
+@app.cell
+def _(botao_n5, res_bench):
+    mo.stop(
+        not botao_n5.value,
+        mo.md(
+            "*Carrega no botão para correr o benchmark com $N = 5$ nas duas "
+            "variantes. O PDR demora vários minutos.*"
+        ),
+    )
+    _linhas = []
+    with mo.status.spinner(title="Benchmark para N = 5") as _sp:
+        for _reg in (False, True):
+            _sp.update(subtitle=f"regenera = {_reg}")
+            _S = anel(5, _reg)
+            _ls = benchmark(5, _reg)
+            _res = {_l["resultado"] for _l in _ls}
+            assert len(_res) == 1 and "unknown" not in _res, (_reg, _ls)
+            for _l in _ls:
+                if _l["resultado"] == "safe":
+                    for _inv in (_l["invariante"], _l["dimensao"]["invariante"]):
+                        assert all(e_invariante(_S, _inv).values()), (_l["algoritmo"], _inv)
+            _linhas.extend(_ls)
+    tabela_benchmark(res_bench + _linhas)
+
+
+@app.cell
+def _():
+    mo.md(r"""
+    ### Escalabilidade e limite prático
+
+    Tempos numa execução de referência (versão segura / com regeneração),
+    com $N = 5$ obtido pelo botão. Os valores mudam de máquina para máquina e
+    entre execuções (também as dimensões do PDR), mas as ordens de grandeza
+    mantêm-se:
+
+    | $N$ | PDR | interpolantes | Spacer | cláusulas / literais (PDR, itp, Spacer) |
+    |---|---|---|---|---|
+    | 2 | 1.0 s / 1.9 s | 0.08 s / 0.10 s | 0.01 s / 0.02 s | 4/8, 6/12, 4/8 |
+    | 3 | 6.7 s / 6.9 s | 0.27 s / 0.17 s | 0.05 s / 0.06 s | 14/30, 11/23, 12/24 |
+    | 4 | 33 s / 19 s | 1.1 s / 0.30 s | 0.15 s / 0.11 s | 27/57, 17/36, 24/48 |
+    | 5 | 165 s / 42 s | 5.6 s / 0.62 s | 0.24 s / 0.19 s | 42/86, 24/51, 40/80 |
+
+    Os três dão sempre a mesma resposta: `safe` na versão original e
+    `unsafe` com regeneração, para todos os $N$.
+
+    **Spacer.** É o mais rápido, por uma a três ordens de grandeza, e o que
+    cresce mais devagar (fora da tabela, $N = 6$ resolve-se em menos de meio
+    segundo). O invariante tem sempre $2N(N-1)$ cláusulas binárias: nunca
+    estão dois de $c_0,\dots,c_{N-1},t_0,\dots,t_{N-1}$ verdadeiros ao mesmo
+    tempo, exceto $c_i$ com $t_i$. É o invariante mais fraco dos três (com
+    $N = 3$, 80 estados contra 36 acessíveis): não diz que há pelo menos um
+    testemunho, porque isso não é preciso para a segurança. Com regeneração,
+    para em 6 níveis para todo o $N$: a regra inicial mais as 5 transições do
+    traço mais curto.
+
+    **Interpolantes.** No caso seguro, termina sempre no par $(0,1)$, ao fim
+    de 2 pares, e o número de iterações não cresce com $N$. O tempo cresce
+    (cerca de ×4 a ×5 por cada processo a mais), porque cada `interpolate` é um
+    problema de CHCs com $3N$ variáveis por cópia, seguido de `qe`. Para
+    $N = 2, \dots, 5$, o invariante é equivalente a $f1 \land f2 \land f3$
+    (verificado à parte com o Z3), que descreve exatamente os estados
+    acessíveis: um testemunho, o processo que o tem inativo, à espera ou na
+    secção crítica, e os outros inativos ou à espera, num total de
+    $N \cdot 3 \cdot 2^{N-1}$ estados (36 para $N = 3$, 96 para $N = 4$). A
+    partir de $N = 3$ é também o que tem menos cláusulas. Com
+    regeneração, deteta o erro em $(2,3)$, ao fim de 6 pares: como $R_n$ e
+    $U_m$ usam $\mathsf{T}_\varepsilon$, $Q_{n,m}$ é satisfazível logo que
+    $n + m$ chega a 5, o comprimento do traço mais curto do BMC.
+
+    **PDR.** O número de frames cresce devagar (de 6 para 10 no caso seguro;
+    7 com regeneração, isto é, `system → do`, as 5 transições do traço e
+    `do → error`), mas o tempo dispara: cerca de ×5 a ×7 de um $N$ para o
+    seguinte, até quase 3 minutos com $N = 5$ no caso seguro. O PDR acumula
+    também muito mais lemas do que o invariante precisa: o `dimensao` de
+    `pdr_mc` dá 4 a 8 vezes mais lemas do que as cláusulas que sobram depois
+    do `simplifica` (com $N = 5$, 338 lemas para 42 cláusulas).
+
+    **Porque é o `pdr_lia.py` que fixa o limite.** O código do `PDR` explica
+    este crescimento:
+
+    - **Não é incremental.** Cada `tem_predecessor` cria um `z3.Solver()`
+      novo e volta a afirmar o frame $F_{i-1}$ (todos os lemas de nível
+      $\ge i-1$), a relação $\tau$ inteira ($4N$ ou $5N$ passos, cada um com
+      uma igualdade por cada uma das $3N$ variáveis) e o cubo. Há uma consulta destas por
+      cada obrigação de prova, por cada literal que a generalização tenta
+      tirar, por cada nível para onde se tenta empurrar um lema novo e, na
+      propagação, por cada lema em cada nível. O número de consultas cresce
+      com os lemas e com os níveis, e cada consulta cresce com $N$ e com os
+      lemas.
+    - **Generalização fraca e sem subsunção.** `generaliza` tira literais
+      relativamente a $F_{i-1}$, sem juntar $\neg\mathit{cubo}$ como na
+      indução relativa do IC3, e `novo_lema` só deita fora cubos repetidos.
+      Os lemas acumulam-se (338 com $N = 5$, para um invariante de 42
+      cláusulas) e todos entram em todas as consultas seguintes.
+    - **Inteiros em vez de booleanos.** A tradução do CFA obriga a trabalhar
+      em LIA, com $3N$ inteiros restritos a $\{0,1\}$. Os cubos do MBP vêm em
+      igualdades e desigualdades lineares, e `literais` parte cada igualdade
+      em $\le$ e $\ge$, o que duplica os literais que a generalização tem de
+      testar.
+
+    O Spacer trabalha diretamente sobre os booleanos, com *solvers*
+    incrementais e generalização indutiva, e por isso evita estes custos.
+
+    **Onde fica o limite.** A tabela automática fica em $N = 4$: aí o PDR já
+    leva quase um minuto para as duas variantes (33 s + 19 s), e a célula
+    toda cerca de um minuto. Com $N = 5$ o PDR passa dos três minutos
+    (165 s + 42 s), como o enunciado previa, e por isso fica atrás do botão.
+    Ao ritmo de ×5 por processo, $N = 6$ levaria da ordem de um quarto de
+    hora só no caso seguro (extrapolação, não medido). O limite é só do PDR:
+    o algoritmo de interpolantes e, sobretudo, o Spacer aguentariam valores
+    de $N$ bem maiores.
+    """)
+
+
 if __name__ == "__main__":
     app.run()
