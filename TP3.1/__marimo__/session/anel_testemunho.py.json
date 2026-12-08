@@ -7,7 +7,7 @@
   "cells": [
     {
       "id": "TRpd",
-      "code_hash": "8d36c28fc9d202a6b346fce4b9477972",
+      "code_hash": "2558287e052cbfb4ac6c48a4d7037e89",
       "outputs": [
         {
           "type": "data",
@@ -21,24 +21,17 @@
     {
       "id": "Hbol",
       "code_hash": "87a90a84ad6bf972cfe3d69fa14a8476",
-      "outputs": [
-        {
-          "type": "data",
-          "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"tp3-exercicio-1-exclusao-mutua-num-anel-com-testemunho\">TP3 \u2014 Exerc\u00edcio 1: Exclus\u00e3o m\u00fatua num anel com testemunho</h1>\n<h2 id=\"alinea-1-o-sfots-proposicional-r1\">Al\u00ednea 1 \u2014 o SFOTS proposicional (R1)</h2>\n<h3 id=\"representacao-escolhida\">Representa\u00e7\u00e3o escolhida</h3>\n<span class=\"paragraph\">O SFOTS <marimo-tex class=\"arithmatex\">||(\\Sigma = \\langle \\mathsf{X}, \\mathsf{I}, \\mathsf{T}, \\mathsf{E}\\rangle||)</marimo-tex>\n\u00e9 representado por uma classe <code>SFOTS</code>, constru\u00edda por <code>anel(N, regenera=False)</code>.</span>\n<span class=\"paragraph\"><strong>Estado.</strong> Um estado \u00e9 uma <strong>lista Python</strong> de <marimo-tex class=\"arithmatex\">||(3N||)</marimo-tex> vari\u00e1veis <code>Bool</code> do Z3,\norganizada por blocos:</span>\n<marimo-tex class=\"arithmatex\">||[[\\,w_0,\\dots,w_{N-1},\\; c_0,\\dots,c_{N-1},\\; t_0,\\dots,t_{N-1}\\,]||]</marimo-tex><span class=\"paragraph\">Os acessores <code>S.w(X, i)</code>, <code>S.c(X, i)</code> e <code>S.t(X, i)</code> devolvem a vari\u00e1vel do\nprocesso <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> (com \u00edndice m\u00f3dulo <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>) em <strong>qualquer</strong> c\u00f3pia <code>X</code> do estado,\npelo que nenhuma f\u00f3rmula depende dos nomes concretos das vari\u00e1veis.</span>\n<span class=\"paragraph\"><strong>C\u00f3pias das vari\u00e1veis.</strong> <code>S.estado(sufixo)</code> cria uma c\u00f3pia nova do vetor\nde estado, com os nomes sufixados (<code>w0_3</code>, <code>c1_3</code>, \u2026). <code>S.estados(k)</code>\ndevolve as <marimo-tex class=\"arithmatex\">||(k+1||)</marimo-tex> c\u00f3pias <marimo-tex class=\"arithmatex\">||(\\mathsf{X}_0,\\dots,\\mathsf{X}_k||)</marimo-tex> usadas pelo BMC,\npela <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o e pelo algoritmo de interpolantes. Por conveni\u00eancia, o\nobjeto guarda j\u00e1 <code>S.X</code> e o vetor de \"clones\" <code>S.Xp</code> (nomes <code>w0'</code>, \u2026).</span>\n<span class=\"paragraph\"><strong>Predicados.</strong> <marimo-tex class=\"arithmatex\">||(\\mathsf{I}||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(\\mathsf{E}||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex> s\u00e3o <strong>m\u00e9todos</strong>\nque recebem as c\u00f3pias sobre as quais se instanciam:</span>\n<table>\n<thead>\n<tr>\n<th>predicado</th>\n<th>m\u00e9todo</th>\n<th>f\u00f3rmula sobre <code>S.X</code>, <code>S.Xp</code></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><marimo-tex class=\"arithmatex\">||(\\mathsf{I}(\\mathsf{X})||)</marimo-tex></td>\n<td><code>S.init(X)</code></td>\n<td><code>S.I</code></td>\n</tr>\n<tr>\n<td><marimo-tex class=\"arithmatex\">||(\\mathsf{E}(\\mathsf{X})||)</marimo-tex></td>\n<td><code>S.erro(X)</code></td>\n<td><code>S.E</code></td>\n</tr>\n<tr>\n<td><marimo-tex class=\"arithmatex\">||(\\mathsf{T}(\\mathsf{X},\\mathsf{X}')||)</marimo-tex></td>\n<td><code>S.trans(X, Y)</code></td>\n<td><code>S.T</code></td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\">Para f\u00f3rmulas que n\u00e3o foram constru\u00eddas por um destes m\u00e9todos (por exemplo,\num invariante devolvido por um algoritmo), <code>S.renomeia(f, X, Y)</code> substitui\nas vari\u00e1veis de <code>X</code> pelas de <code>Y</code>, e d\u00e1 <marimo-tex class=\"arithmatex\">||(\\mathsf{inv}(\\mathsf{X}')||)</marimo-tex> a partir\nde <marimo-tex class=\"arithmatex\">||(\\mathsf{inv}(\\mathsf{X})||)</marimo-tex>.</span>\n<span class=\"paragraph\"><strong>Transi\u00e7\u00e3o.</strong> Cada regra \u00e9 descrita por uma guarda e por uma lista de\nefeitos (atribui\u00e7\u00f5es a vari\u00e1veis do estado seguinte). A f\u00f3rmula de um passo\nda regra <marimo-tex class=\"arithmatex\">||(r||)</marimo-tex> pelo processo <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> \u00e9</span>\n<marimo-tex class=\"arithmatex\">||[\\tau_{r,i}(\\mathsf{X},\\mathsf{X}') \\;\\equiv\\; \\mathit{guarda}_{r}(\\mathsf{X}, i)\n\\;\\land\\; \\bigwedge_{x \\in \\mathit{ef}_{r,i}} x' = v_x\n\\;\\land\\; \\bigwedge_{x \\notin \\mathit{ef}_{r,i}} x' = x||]</marimo-tex><span class=\"paragraph\">em que a \u00faltima conjun\u00e7\u00e3o \u00e9 a <strong>condi\u00e7\u00e3o de moldura</strong>: todas as vari\u00e1veis\nque a regra n\u00e3o menciona \u2014 incluindo as de todos os outros processos \u2014\nmant\u00eam o valor. Isto garante que em cada transi\u00e7\u00e3o se move um \u00fanico\nprocesso. A rela\u00e7\u00e3o de transi\u00e7\u00e3o \u00e9 a disjun\u00e7\u00e3o\n<marimo-tex class=\"arithmatex\">||(\\mathsf{T} \\equiv \\bigvee_{r,i} \\tau_{r,i}||)</marimo-tex>, sobre as regras\n<em>pedir</em>, <em>entrar</em>, <em>sair</em>, <em>passar</em> e, se <code>regenera=True</code>, <em>regenerar</em>.</span>\n<span class=\"paragraph\"><code>S.transicoes(X, Y)</code> devolve os pares <code>(regra, i)</code> com a respetiva\nf\u00f3rmula <marimo-tex class=\"arithmatex\">||(\\tau_{r,i}||)</marimo-tex>. Esta decomposi\u00e7\u00e3o ser\u00e1 usada para identificar, em\ncada passo de um tra\u00e7o, qual a regra e qual o processo que se moveram\n(R4), e para construir os ramos do CFA do PDR (R3).</span>\n<span class=\"paragraph\">Exige-se <marimo-tex class=\"arithmatex\">||(N \\ge 2||)</marimo-tex>: com <marimo-tex class=\"arithmatex\">||(N = 1||)</marimo-tex> o estado de erro seria vazio e, nas regras\n<em>sair</em> e <em>passar</em>, o processo seria o seu pr\u00f3prio sucessor\n(<marimo-tex class=\"arithmatex\">||(t_i' = \\mathtt{False}||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(t_{i+1}' = \\mathtt{True}||)</marimo-tex> sobre a mesma\nvari\u00e1vel).</span></span>"
-          }
-        }
-      ],
+      "outputs": [],
       "console": []
     },
     {
-      "id": "MJUe",
-      "code_hash": "e7c4a2a6890c0a252db0dadd53ce07bd",
+      "id": "aLJB",
+      "code_hash": "ced0b64c5a3ec00bee181a7eed9d5a35",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/plain": ""
+            "text/html": "<marimo-ui-element object-id='aLJB-0' random-id='bb20fd22-8eb4-bd5a-bfa4-cd82ef93a53c'><marimo-button data-initial-value='0' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eProcurar o k m\u00ednimo com tra\u00e7os simples para N = 3 (v\u00e1rios minutos)&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element>"
           }
         }
       ],
@@ -60,14 +53,7 @@
     {
       "id": "bkHC",
       "code_hash": "0503380ab46e02fe63602f34b6773c4d",
-      "outputs": [
-        {
-          "type": "data",
-          "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"exemplo-o-anel-com-n-3\">Exemplo: o anel com <marimo-tex class=\"arithmatex\">||(N = 3||)</marimo-tex></h3></span>"
-          }
-        }
-      ],
+      "outputs": [],
       "console": []
     },
     {
@@ -86,24 +72,17 @@
     {
       "id": "PKri",
       "code_hash": "a127d5a56d01cb26ff35505d07b3fc50",
-      "outputs": [
-        {
-          "type": "data",
-          "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"instanciacao-sobre-mathsfx_0dotsmathsfx_k\">Instancia\u00e7\u00e3o sobre <marimo-tex class=\"arithmatex\">||(\\mathsf{X}_0,\\dots,\\mathsf{X}_k||)</marimo-tex></h3>\n<span class=\"paragraph\">Desdobrando <marimo-tex class=\"arithmatex\">||(\\mathsf{I}(\\mathsf{X}_0) \\land \\bigwedge_{j&lt;k}\\mathsf{T}(\\mathsf{X}_j,\\mathsf{X}_{j+1})||)</marimo-tex>\ncom <marimo-tex class=\"arithmatex\">||(k = 4||)</marimo-tex> obt\u00e9m-se um tra\u00e7o qualquer do sistema. Com a decomposi\u00e7\u00e3o de\n<marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex> em passos <marimo-tex class=\"arithmatex\">||(\\tau_{r,i}||)</marimo-tex> identifica-se, em cada passo, qual a\nregra e qual o processo que se moveram.</span></span>"
-          }
-        }
-      ],
+      "outputs": [],
       "console": []
     },
     {
       "id": "Xref",
-      "code_hash": "77bec66d888a1709dd70fa96d2f79944",
+      "code_hash": "de7e4bc4373cf85819d64d4dbc96c12f",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><div class=\"language-text codehilite\"><pre><span></span><code>X_0: 0:I*  1:I   2:I \n     --[pedir 2]--&gt;\nX_1: 0:I*  1:I   2:W \n     --[pedir 0]--&gt;\nX_2: 0:W*  1:I   2:W \n     --[entrar 0]--&gt;\nX_3: 0:C*  1:I   2:W \n     --[pedir 1]--&gt;\nX_4: 0:C*  1:W   2:W \n</code></pre></div></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><div class=\"language-text codehilite\"><pre><span></span><code>X_0: 0:I*  1:I   2:I \n      --[pedir 0]--&gt;\nX_1: 0:W*  1:I   2:I \n      --[pedir 1]--&gt;\nX_2: 0:W*  1:W   2:I \n      --[pedir 2]--&gt;\nX_3: 0:W*  1:W   2:W \n      --[entrar 0]--&gt;\nX_4: 0:C*  1:W   2:W \n</code></pre></div></span>"
           }
         }
       ],
@@ -112,32 +91,50 @@
     {
       "id": "SFPL",
       "code_hash": "0e6fb0b2c68894a99d06f9a3f92a7209",
-      "outputs": [
-        {
-          "type": "data",
-          "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"validacao-de-mathsft-contra-uma-semantica-explicita\">Valida\u00e7\u00e3o de <marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex> contra uma sem\u00e2ntica expl\u00edcita</h3>\n<span class=\"paragraph\">Para confirmar que a codifica\u00e7\u00e3o simb\u00f3lica corresponde \u00e0s tabelas do\nenunciado, escreve-se uma fun\u00e7\u00e3o de sucessores <strong>expl\u00edcita</strong>, em Python\npuro e sem Z3, transcrita diretamente das regras. Depois compara-se, para\n<marimo-tex class=\"arithmatex\">||(N = 2, 3||)</marimo-tex> e para as duas variantes, o conjunto de todos os pares\n<marimo-tex class=\"arithmatex\">||((s, s')||)</marimo-tex> que satisfazem <marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex> (obtidos enumerando os modelos de\n<marimo-tex class=\"arithmatex\">||(\\mathsf{T}(\\mathsf{X},\\mathsf{X}')||)</marimo-tex>) com o conjunto dado pela fun\u00e7\u00e3o\nexpl\u00edcita, sobre <strong>todos</strong> os <marimo-tex class=\"arithmatex\">||(2^{3N}||)</marimo-tex> estados (e n\u00e3o s\u00f3 os acess\u00edveis).\nConfirma-se tamb\u00e9m que <marimo-tex class=\"arithmatex\">||(\\mathsf{I}||)</marimo-tex> tem um \u00fanico modelo.</span>\n<span class=\"paragraph\">A mesma fun\u00e7\u00e3o expl\u00edcita servir\u00e1 de refer\u00eancia independente na pesquisa\nem largura pedida em \"Como testar\".</span></span>"
-          }
-        }
-      ],
+      "outputs": [],
       "console": []
     },
     {
       "id": "BYtC",
       "code_hash": "5390c1950e0b34d415a9ebf689a609d1",
-      "outputs": [
-        {
-          "type": "data",
-          "data": {
-            "text/plain": ""
-          }
-        }
-      ],
+      "outputs": [],
       "console": []
     },
     {
       "id": "RGSE",
       "code_hash": "9cf96e076171dcd373f701baf24a4788",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "5eeffe72d4cd26594f616cb1503a0ae4",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th><marimo-tex class=\"arithmatex\">||(N||)</marimo-tex></th>\n<th>regenera</th>\n<th>estados</th>\n<th>pares <marimo-tex class=\"arithmatex\">||((s,s')||)</marimo-tex> em <marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex> = sem\u00e2ntica expl\u00edcita</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>2</td>\n<td>n\u00e3o</td>\n<td>64</td>\n<td>144</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>2</td>\n<td>sim</td>\n<td>64</td>\n<td>176</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>3</td>\n<td>n\u00e3o</td>\n<td>512</td>\n<td>1728</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>3</td>\n<td>sim</td>\n<td>512</td>\n<td>2112</td>\n<td>\u2713</td>\n</tr>\n</tbody>\n</table></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "d46656cdee6b1372df853962e288a0d8",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-2-k-inducao-r2\">Al\u00ednea 2 \u2014 <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o (R2)</h2>\n<h3 id=\"formulacao\">Formula\u00e7\u00e3o</h3>\n<span class=\"paragraph\">A propriedade de seguran\u00e7a \u00e9 <marimo-tex class=\"arithmatex\">||(\\mathsf{P} \\equiv \\neg\\mathsf{E}||)</marimo-tex>. A fun\u00e7\u00e3o\n<code>k_inducao(S, k)</code> generaliza para <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> arbitr\u00e1rio a indu\u00e7\u00e3o simples\n(<marimo-tex class=\"arithmatex\">||(k = 1||)</marimo-tex>) usada no TP2:</span>\n<ul>\n<li>\n<span class=\"paragraph\"><strong>Caso base</strong> \u2014 nenhum dos primeiros <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> estados de uma execu\u00e7\u00e3o \u00e9 de erro:</span>\n<marimo-tex class=\"arithmatex\">||[\\mathsf{I}(\\mathsf{X}_0) \\land \\bigwedge_{j&lt;k-1}\\mathsf{T}(\\mathsf{X}_j,\\mathsf{X}_{j+1}) \\land \\bigvee_{j&lt;k}\\neg\\mathsf{P}(\\mathsf{X}_j) \\quad\\text{insatisfaz\u00edvel;}||]</marimo-tex></li>\n<li>\n<span class=\"paragraph\"><strong>Passo indutivo</strong> \u2014 <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> estados consecutivos que satisfazem <marimo-tex class=\"arithmatex\">||(\\mathsf{P}||)</marimo-tex>\n  s\u00f3 levam a estados que satisfazem <marimo-tex class=\"arithmatex\">||(\\mathsf{P}||)</marimo-tex>:</span>\n<marimo-tex class=\"arithmatex\">||[\\bigwedge_{j&lt;k}\\big(\\mathsf{P}(\\mathsf{X}_j)\\land \\mathsf{T}(\\mathsf{X}_j,\\mathsf{X}_{j+1})\\big) \\land \\neg\\mathsf{P}(\\mathsf{X}_k) \\quad\\text{insatisfaz\u00edvel.}||]</marimo-tex></li>\n</ul>\n<span class=\"paragraph\">Com <code>simples=True</code>, o passo indutivo s\u00f3 considera <strong>tra\u00e7os simples</strong> (sem\nestados repetidos): juntam-se as restri\u00e7\u00f5es <marimo-tex class=\"arithmatex\">||(\\mathsf{X}_a \\neq \\mathsf{X}_b||)</marimo-tex>\npara <marimo-tex class=\"arithmatex\">||(a &lt; b &lt; k||)</marimo-tex>. (<marimo-tex class=\"arithmatex\">||(\\mathsf{X}_k||)</marimo-tex> j\u00e1 \u00e9 diferente dos outros, porque \u00e9 o \u00fanico\nque viola <marimo-tex class=\"arithmatex\">||(\\mathsf{P}||)</marimo-tex>.) Num sistema finito, esta vers\u00e3o \u00e9 completa: o\npasso indutivo acaba por valer quando <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> ultrapassa o comprimento do\nmaior tra\u00e7o simples de estados <marimo-tex class=\"arithmatex\">||(\\mathsf{P}||)</marimo-tex> que termina num erro.</span>\n<span class=\"paragraph\">A fun\u00e7\u00e3o devolve um dicion\u00e1rio com:</span>\n<ul>\n<li><code>base</code> e <code>passo</code> (<code>\"ok\"</code> ou <code>\"falha\"</code>);</li>\n<li><code>traco_base</code>, o tra\u00e7o de erro quando o caso base falha;</li>\n<li><code>contraexemplo</code>, os <marimo-tex class=\"arithmatex\">||(k+1||)</marimo-tex> estados <marimo-tex class=\"arithmatex\">||(\\mathsf{X}_0,\\dots,\\mathsf{X}_k||)</marimo-tex> quando o\n  passo indutivo falha;</li>\n<li><code>resultado</code>: <code>\"provado\"</code>, <code>\"falso\"</code> (o caso base falha, logo h\u00e1 um erro\n  real) ou <code>\"inconclusivo\"</code> (s\u00f3 o passo indutivo falha).</li>\n</ul>\n<span class=\"paragraph\">O par\u00e2metro opcional <code>P</code> permite verificar outra propriedade, por exemplo\n<marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex> refor\u00e7ada com um invariante.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "b438bbaed395dabd8c2b28039c7290f4",
       "outputs": [
         {
           "type": "data",
@@ -149,13 +146,169 @@
       "console": []
     },
     {
-      "id": "Kclp",
-      "code_hash": "aad64a21f9a47617221711eb5909e071",
+      "id": "nWHF",
+      "code_hash": "daf187e811e59fde8c646e292ea4a7b7",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th><marimo-tex class=\"arithmatex\">||(N||)</marimo-tex></th>\n<th>regenera</th>\n<th>estados</th>\n<th>pares <marimo-tex class=\"arithmatex\">||((s,s')||)</marimo-tex> em <marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(\\mathsf{T}||)</marimo-tex> = sem\u00e2ntica expl\u00edcita</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>2</td>\n<td>n\u00e3o</td>\n<td>64</td>\n<td>144</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>2</td>\n<td>sim</td>\n<td>64</td>\n<td>176</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>3</td>\n<td>n\u00e3o</td>\n<td>512</td>\n<td>1728</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>3</td>\n<td>sim</td>\n<td>512</td>\n<td>2112</td>\n<td>\u2713</td>\n</tr>\n</tbody>\n</table></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"referencia-explicita-estados-acessiveis\">Refer\u00eancia expl\u00edcita: estados acess\u00edveis</h3>\n<span class=\"paragraph\">Para decidir se um estado \u00e9 acess\u00edvel usa-se uma <strong>pesquisa em largura</strong>\nexpl\u00edcita, sem Z3, constru\u00edda sobre a fun\u00e7\u00e3o <code>sucessores</code> da al\u00ednea 1.\n<code>acessiveis(N)</code> devolve, para cada estado acess\u00edvel, o seu predecessor e\na regra que o produziu.</span>\n<span class=\"paragraph\"><code>factos_violados(N, s)</code> lista quais dos tr\u00eas factos seguintes o estado <marimo-tex class=\"arithmatex\">||(s||)</marimo-tex>\nviola:</span>\n<ul>\n<li><strong>F1</strong> \u2014 h\u00e1 exatamente um testemunho: <marimo-tex class=\"arithmatex\">||(\\sum_i t_i = 1||)</marimo-tex>;</li>\n<li><strong>F2</strong> \u2014 quem est\u00e1 na sec\u00e7\u00e3o cr\u00edtica tem o testemunho: <marimo-tex class=\"arithmatex\">||(c_i \\to t_i||)</marimo-tex>;</li>\n<li><strong>F3</strong> \u2014 nenhum processo est\u00e1 ao mesmo tempo \u00e0 espera e na sec\u00e7\u00e3o\n  cr\u00edtica: <marimo-tex class=\"arithmatex\">||(\\neg(w_i \\land c_i)||)</marimo-tex>.</li>\n</ul>\n<span class=\"paragraph\">S\u00e3o estes os factos que apoiam o argumento informal do enunciado: com F1 e\nF2, dois processos na sec\u00e7\u00e3o cr\u00edtica teriam dois testemunhos.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "e3a59d0f288888641d2cba7dcd8a745b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "8b70503f15e545039d8d0a82fc1ba17b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "d00b0702666e6cf08d623c2cfac681d3",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"contra-exemplos-ao-passo-indutivo-n-3-tracos-simples\">Contra-exemplos ao passo indutivo (<marimo-tex class=\"arithmatex\">||(N = 3||)</marimo-tex>, tra\u00e7os simples)</h3>\n<span class=\"paragraph\">Para <marimo-tex class=\"arithmatex\">||(k = 1, 2, 3||)</marimo-tex> o caso base vale, mas o passo indutivo falha. Em cada\nestado: <code>I</code> inativo, <code>W</code> \u00e0 espera, <code>C</code> na sec\u00e7\u00e3o cr\u00edtica, <code>!</code> \u00e0 espera e\nna sec\u00e7\u00e3o cr\u00edtica, <code>*</code> tem o testemunho. \u00c0 direita, se o estado \u00e9\nacess\u00edvel (pela pesquisa em largura) e quais dos factos F1\u2013F3 viola.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "5e5ce42b48a5bcf31442cb6c78fb4ffb",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><div class=\"language-text codehilite\"><pre><span></span><code>k = 1:  base ok, passo falha\nX_0: 0:W*  1:C   2:W*   inacess\u00edvel \u2014 F1: 2 testemunhos (0, 2); F2: 1 na sec\u00e7\u00e3o cr\u00edtica sem testemunho\n      --[entrar 2]--&gt;\nX_1: 0:W*  1:C   2:C*   inacess\u00edvel \u2014 F1: 2 testemunhos (0, 2); F2: 1 na sec\u00e7\u00e3o cr\u00edtica sem testemunho\n\nk = 2:  base ok, passo falha\nX_0: 0:C   1:I   2:W*   inacess\u00edvel \u2014 F2: 0 na sec\u00e7\u00e3o cr\u00edtica sem testemunho\n      --[pedir 1]--&gt;\nX_1: 0:C   1:W   2:W*   inacess\u00edvel \u2014 F2: 0 na sec\u00e7\u00e3o cr\u00edtica sem testemunho\n      --[entrar 2]--&gt;\nX_2: 0:C   1:W   2:C*   inacess\u00edvel \u2014 F2: 0 na sec\u00e7\u00e3o cr\u00edtica sem testemunho\n\nk = 3:  base ok, passo falha\nX_0: 0:W   1:W*  2:C    inacess\u00edvel \u2014 F2: 2 na sec\u00e7\u00e3o cr\u00edtica sem testemunho\n      --[sair 2]--&gt;\nX_1: 0:W*  1:W*  2:I    inacess\u00edvel \u2014 F1: 2 testemunhos (0, 1)\n      --[entrar 1]--&gt;\nX_2: 0:W*  1:C*  2:I    inacess\u00edvel \u2014 F1: 2 testemunhos (0, 1)\n      --[entrar 0]--&gt;\nX_3: 0:C*  1:C*  2:I    inacess\u00edvel \u2014 F1: 2 testemunhos (0, 1)\n</code></pre></div></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "355c2ab2d05b1defee7e4cde14123d30",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"por-que-razao-estes-estados-nao-sao-acessiveis\">Por que raz\u00e3o estes estados n\u00e3o s\u00e3o acess\u00edveis</h3>\n<span class=\"paragraph\">Os factos F1\u2013F3 valem em <strong>todos</strong> os estados acess\u00edveis (a tabela mais\nabaixo confirma-o sobre a pesquisa em largura, para <marimo-tex class=\"arithmatex\">||(N = 2, 3, 4||)</marimo-tex>):</span>\n<ul>\n<li><strong>F2</strong> vale em <marimo-tex class=\"arithmatex\">||(\\mathsf{I}||)</marimo-tex> e \u00e9 preservado: s\u00f3 <em>entrar</em> p\u00f5e <marimo-tex class=\"arithmatex\">||(c_i||)</marimo-tex>, e exige\n  <marimo-tex class=\"arithmatex\">||(t_i||)</marimo-tex>; o testemunho s\u00f3 sai de <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> por <em>sair</em>, que tamb\u00e9m p\u00f5e\n  <marimo-tex class=\"arithmatex\">||(\\neg c_i||)</marimo-tex>, ou por <em>passar</em>, que exige <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> inativo;</li>\n<li><strong>F1</strong> vale em <marimo-tex class=\"arithmatex\">||(\\mathsf{I}||)</marimo-tex> e \u00e9 preservado na presen\u00e7a de F2: s\u00f3 <em>sair</em> e\n  <em>passar</em> mexem nos testemunhos; <em>passar</em> exige <marimo-tex class=\"arithmatex\">||(t_i||)</marimo-tex>, e <em>sair</em> exige\n  <marimo-tex class=\"arithmatex\">||(c_i||)</marimo-tex>, logo (por F2) tamb\u00e9m <marimo-tex class=\"arithmatex\">||(t_i||)</marimo-tex>; ambas movem o testemunho de <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> para\n  <marimo-tex class=\"arithmatex\">||(i+1||)</marimo-tex>, que (por F1) n\u00e3o tinha nenhum. Sem F2, <em>sair</em> num processo sem\n  testemunho criaria um segundo testemunho;</li>\n<li><strong>F3</strong>: <em>entrar</em> p\u00f5e <marimo-tex class=\"arithmatex\">||(\\neg w_i||)</marimo-tex> ao mesmo tempo que <marimo-tex class=\"arithmatex\">||(c_i||)</marimo-tex>, e <em>pedir</em> exige\n  <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> inativo.</li>\n</ul>\n<span class=\"paragraph\">O primeiro estado de cada contra-exemplo viola F1 (h\u00e1 dois testemunhos) ou\nF2 (h\u00e1 um processo na sec\u00e7\u00e3o cr\u00edtica sem testemunho), logo n\u00e3o \u00e9\nacess\u00edvel. Na verdade, <strong>nenhum</strong> estado do contra-exemplo \u00e9 acess\u00edvel:\nde cada um chega-se a <marimo-tex class=\"arithmatex\">||(\\mathsf{E}||)</marimo-tex> em no m\u00e1ximo <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> passos, e\n<marimo-tex class=\"arithmatex\">||(\\mathsf{E}||)</marimo-tex> n\u00e3o \u00e9 acess\u00edvel. As duas coisas s\u00e3o verificadas acima,\ncomparando com a pesquisa em largura.</span>\n<span class=\"paragraph\">O passo indutivo n\u00e3o consegue excluir estes estados porque raciocina\nsobre <strong>quaisquer</strong> estados que satisfazem <marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex>, e n\u00e3o s\u00f3 sobre os\nacess\u00edveis. F1 e F2 n\u00e3o s\u00e3o consequ\u00eancia de <marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex> nem est\u00e3o\nescritos em nenhuma regra: s\u00e3o factos sobre os estados acess\u00edveis, que um\nalgoritmo de verifica\u00e7\u00e3o tem de descobrir. Aumentar <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> s\u00f3 obriga o\ncontra-exemplo a ter mais <marimo-tex class=\"arithmatex\">||(k-1||)</marimo-tex> predecessores que satisfazem\n<marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex>, e na regi\u00e3o inacess\u00edvel h\u00e1 cadeias longas desses\nestados.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "dd2f3b0a959278f3561a9400b3dd7797",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"a-k-inducao-falha-para-k-pequeno-mesmo-com-tracos-simples\">A <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o falha para <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> pequeno, mesmo com tra\u00e7os simples</h3>\n<span class=\"paragraph\">Resultado do passo indutivo (\u2713 v\u00e1lido, \u2717 falha) para <marimo-tex class=\"arithmatex\">||(N = 2, 3, 4||)</marimo-tex>. O caso\nbase vale sempre (verificado).</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "334b29b614dbf4ea12390c91e5af463c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th><marimo-tex class=\"arithmatex\">||(N||)</marimo-tex></th>\n<th>tra\u00e7os simples</th>\n<th><marimo-tex class=\"arithmatex\">||(k=1||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=2||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=3||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=4||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=5||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=6||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=8||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=10||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k=20||)</marimo-tex></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>2</td>\n<td>n\u00e3o</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2713</td>\n<td>\u2713</td>\n<td>\u2713</td>\n<td>\u2713</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>2</td>\n<td>sim</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2713</td>\n<td>\u2713</td>\n<td>\u2713</td>\n<td>\u2713</td>\n<td>\u2713</td>\n</tr>\n<tr>\n<td>3</td>\n<td>n\u00e3o</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n</tr>\n<tr>\n<td>3</td>\n<td>sim</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n</tr>\n<tr>\n<td>4</td>\n<td>n\u00e3o</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n</tr>\n<tr>\n<td>4</td>\n<td>sim</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n<td>\u2717</td>\n</tr>\n</tbody>\n</table></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "55b1351688a2f9fcfa61e3b4c7383881",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"ate-onde-seria-preciso-ir\">At\u00e9 onde seria preciso ir?</h3>\n<span class=\"paragraph\">Para perceber a tabela anterior, analisa-se o grafo expl\u00edcito dos <marimo-tex class=\"arithmatex\">||(2^{3N}||)</marimo-tex>\nestados. Seja <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> o conjunto dos estados <marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex> a partir dos quais se\nchega a <marimo-tex class=\"arithmatex\">||(\\mathsf{E}||)</marimo-tex> passando s\u00f3 por estados <marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex>. Um\ncontra-exemplo ao passo indutivo para <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> \u00e9 exatamente um caminho de <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>\nestados em <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> seguido de um estado de <marimo-tex class=\"arithmatex\">||(\\mathsf{E}||)</marimo-tex>. Ent\u00e3o:</span>\n<ul>\n<li>se <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> n\u00e3o tem ciclos e o seu caminho mais longo tem <marimo-tex class=\"arithmatex\">||(L||)</marimo-tex> estados, o passo\n  indutivo falha exatamente para <marimo-tex class=\"arithmatex\">||(k \\le L||)</marimo-tex>;</li>\n<li>se <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> tem ciclos, h\u00e1 contra-exemplos para <strong>todos</strong> os <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> (d\u00e1-se a volta\n  ao ciclo as vezes necess\u00e1rias). Sem a restri\u00e7\u00e3o de tra\u00e7os simples, a\n  <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o nunca prova a seguran\u00e7a.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "334b9724da3e12e6aa8eb297221aaba4",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "cbfab2637ea9d6a7ade7ec6f7dd2d2c5",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "97e731070704b89175c74f5a7670ff45",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th><marimo-tex class=\"arithmatex\">||(N||)</marimo-tex></th>\n<th>estados</th>\n<th>acess\u00edveis</th>\n<th>F1\u2013F3 nos acess\u00edveis</th>\n<th><marimo-tex class=\"arithmatex\">||(\\lvert B\\rvert||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> \u2229 acess\u00edveis</th>\n<th>ciclos em <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex></th>\n<th><marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> m\u00ednimo (sem tra\u00e7os simples)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>2</td>\n<td>64</td>\n<td>12</td>\n<td>\u2713</td>\n<td>20</td>\n<td>0</td>\n<td>n\u00e3o</td>\n<td>5</td>\n</tr>\n<tr>\n<td>3</td>\n<td>512</td>\n<td>36</td>\n<td>\u2713</td>\n<td>176</td>\n<td>0</td>\n<td>sim</td>\n<td>\u221e</td>\n</tr>\n<tr>\n<td>4</td>\n<td>4096</td>\n<td>96</td>\n<td>\u2713</td>\n<td>1072</td>\n<td>0</td>\n<td>sim</td>\n<td>\u221e</td>\n</tr>\n</tbody>\n</table></span><span class=\"markdown prose dark:prose-invert contents\"><div class=\"language-text codehilite\"><pre><span></span><code>Um ciclo de B para N = 3 (estados inacess\u00edveis, todos \u00acE):\n\nX_0: 0:I*  1:I*  2:I    F1: 2 testemunhos (0, 1)\n      --[passar 1]--&gt;\nX_1: 0:I*  1:I   2:I*   F1: 2 testemunhos (0, 2)\n      --[passar 0]--&gt;\nX_2: 0:I   1:I*  2:I*   F1: 2 testemunhos (1, 2)\n      --[passar 2]--&gt;\nX_3: 0:I*  1:I*  2:I    F1: 2 testemunhos (0, 1)\n</code></pre></div></span></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": "220ff9ddbc883922ca6d656734eec59f",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Para <marimo-tex class=\"arithmatex\">||(N = 2||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> n\u00e3o tem ciclos e o seu caminho mais longo tem 4 estados,\npelo que a <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o s\u00f3 prova a seguran\u00e7a a partir de <marimo-tex class=\"arithmatex\">||(k = 5||)</marimo-tex> (com ou sem\ntra\u00e7os simples), como se viu na tabela. Para <marimo-tex class=\"arithmatex\">||(N \\ge 3||)</marimo-tex> h\u00e1 ciclos em <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex>,\ncomo o mostrado acima. Nesse caso, sem tra\u00e7os simples a <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o falha\npara todo o <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>. Com tra\u00e7os simples acaba por terminar, mas s\u00f3 para <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>\nmuito grande: para <marimo-tex class=\"arithmatex\">||(N = 3||)</marimo-tex> o passo indutivo s\u00f3 vale a partir de\n<marimo-tex class=\"arithmatex\">||(k = 49||)</marimo-tex>, um valor maior do que o n\u00famero de estados acess\u00edveis (36). Os\ncaminhos que a <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o tem de esgotar passam todos por estados\ninacess\u00edveis. A verifica\u00e7\u00e3o para <marimo-tex class=\"arithmatex\">||(k = 49||)</marimo-tex> demora cerca de 4 minutos. J\u00e1\npara <marimo-tex class=\"arithmatex\">||(N = 4||)</marimo-tex> o passo indutivo ainda falha com <marimo-tex class=\"arithmatex\">||(k = 40||)</marimo-tex>. O bot\u00e3o abaixo\nrepete a procura para <marimo-tex class=\"arithmatex\">||(N = 3||)</marimo-tex>; demora v\u00e1rios minutos, por isso n\u00e3o corre\nautomaticamente.</span>\n<span class=\"paragraph\">A li\u00e7\u00e3o \u00e9 a do enunciado: a seguran\u00e7a depende de F1 e F2, e a <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-indu\u00e7\u00e3o\nsobre <marimo-tex class=\"arithmatex\">||(\\neg\\mathsf{E}||)</marimo-tex> s\u00f3 os \"descobre\" de forma impl\u00edcita, enumerando\ncaminhos cada vez mais longos. Os algoritmos da al\u00ednea 3 constroem\nexplicitamente um invariante que os cont\u00e9m.</span></span>"
           }
         }
       ],
