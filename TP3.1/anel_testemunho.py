@@ -1050,6 +1050,8 @@ def _():
     mo.md(r"""
     ## Alínea 3 — PDR e interpolantes (R3)
 
+    Registo da conversa com o assistente: [`public/chat_images/pdr-interpolants.png`](public/chat_images/pdr-interpolants.png)
+
     ### Verificação independente: `e_invariante`
 
     `e_invariante(S, inv)` recebe uma fórmula `inv` sobre `S.X`, obtém
@@ -1601,6 +1603,8 @@ def _():
     mo.md(r"""
     ## Alínea 4 — regeneração e BMC (R4)
 
+    Registo da conversa com o assistente: [`public/chat_images/bmc-regeneration.png`](public/chat_images/bmc-regeneration.png)
+
     `bmc(S, k_max)` procura, para $k = 0, 1, \dots, k_{\max}$, um modelo de
 
     $$\mathsf{I}(\mathsf{X}_0) \;\land\; \bigwedge_{j<k}\mathsf{T}(\mathsf{X}_j,\mathsf{X}_{j+1})
@@ -1757,6 +1761,8 @@ def _():
 def _():
     mo.md(r"""
     ## Alínea 5 — comparação (R5)
+
+    Registo da conversa com o assistente: [`public/chat_images/comparison.png`](public/chat_images/comparison.png)
 
     **`spacer_mc(S)`.** O SFOTS passa diretamente a CHCs sobre um predicado
     $\mathsf{inv}(\mathsf{X})$, com um argumento booleano por variável de
