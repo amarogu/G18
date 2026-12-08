@@ -24,6 +24,8 @@ def _():
 
     ## Alínea 1 — o SFOTS proposicional (R1)
 
+    Registo da conversa com o assistente: [`public/chat_images/sfots.png`](public/chat_images/sfots.png)
+
     ### Representação escolhida
 
     O SFOTS $\Sigma = \langle \mathsf{X}, \mathsf{I}, \mathsf{T}, \mathsf{E}\rangle$
@@ -415,6 +417,8 @@ def _():
 def _():
     mo.md(r"""
     ## Alínea 2 — $k$-indução (R2)
+
+    Registo da conversa com o assistente: [`public/chat_images/k-induction.png`](public/chat_images/k-induction.png)
 
     ### Formulação
 
